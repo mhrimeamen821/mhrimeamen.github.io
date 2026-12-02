@@ -1,0 +1,1888 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Space | Liquid Glass</title>
+  <meta name="description" content="概要・リンクまとめ・メディアギャラリーのLiquid Glassサイトです。" />
+  <style>
+    /* =========================================
+       変数・カラー・ガラス質感の設定
+       ========================================= */
+    :root {
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      --radius-card: 28px;
+      --radius-link: 22px;
+      --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    [data-theme="dark"] {
+      --bg-base: #060919;
+      --bg-grad-1: #0b1332;
+      --bg-grad-2: #1f1247;
+      --bg-grad-3: #092e46;
+      --bg-grad-4: #38103c;
+      --text-primary: rgba(255, 255, 255, 0.96);
+      --text-secondary: rgba(255, 255, 255, 0.7);
+      --glass-bg: rgba(255, 255, 255, 0.085);
+      --glass-bg-hover: rgba(255, 255, 255, 0.145);
+      --glass-sidebar: rgba(255, 255, 255, 0.09);
+      --glass-lens: rgba(255, 255, 255, 0.22);
+      --glass-lens-active: rgba(255, 255, 255, 0.3);
+      --glass-trail: rgba(255, 255, 255, 0.14);
+      --glass-shadow: rgba(0, 0, 0, 0.48);
+      --glass-highlight-top: rgba(255, 255, 255, 0.6);
+      --glass-highlight-bottom: rgba(255, 255, 255, 0.16);
+      --glass-inner-glow: rgba(255, 255, 255, 0.05);
+      --glass-specular: rgba(255, 255, 255, 0.28);
+      --ripple-color: rgba(255, 255, 255, 0.5);
+      --border-grad: linear-gradient(135deg, rgba(255,255,255,0.72) 0%, rgba(255,255,255,0.16) 40%, rgba(255,255,255,0.05) 70%, rgba(255,255,255,0.45) 100%);
+      --prism-border: linear-gradient(135deg, rgba(125,211,252,0.95), rgba(255,255,255,0.95), rgba(240,171,252,0.9), rgba(103,232,249,0.95));
+      --blob-1: #3b82f6;
+      --blob-2: #a855f7;
+      --blob-3: #06b6d4;
+      --blob-4: #ec4899;
+      --blob-opacity: 0.48;
+      --featured-tint: rgba(56, 189, 248, 0.2);
+      --modal-backdrop: rgba(4, 8, 18, 0.68);
+    }
+
+    [data-theme="light"] {
+      --bg-base: #e7f0ff;
+      --bg-grad-1: #dbeafe;
+      --bg-grad-2: #ede9fe;
+      --bg-grad-3: #cffafe;
+      --bg-grad-4: #fce7f3;
+      --text-primary: rgba(15, 23, 42, 0.92);
+      --text-secondary: rgba(15, 23, 42, 0.64);
+      --glass-bg: rgba(255, 255, 255, 0.45);
+      --glass-bg-hover: rgba(255, 255, 255, 0.66);
+      --glass-sidebar: rgba(255, 255, 255, 0.52);
+      --glass-lens: rgba(255, 255, 255, 0.78);
+      --glass-lens-active: rgba(255, 255, 255, 0.88);
+      --glass-trail: rgba(255, 255, 255, 0.45);
+      --glass-shadow: rgba(15, 23, 42, 0.14);
+      --glass-highlight-top: rgba(255, 255, 255, 0.98);
+      --glass-highlight-bottom: rgba(255, 255, 255, 0.52);
+      --glass-inner-glow: rgba(255, 255, 255, 0.3);
+      --glass-specular: rgba(255, 255, 255, 0.75);
+      --ripple-color: rgba(255, 255, 255, 0.9);
+      --border-grad: linear-gradient(135deg, rgba(255,255,255,0.98) 0%, rgba(255,255,255,0.4) 45%, rgba(255,255,255,0.22) 70%, rgba(255,255,255,0.88) 100%);
+      --prism-border: linear-gradient(135deg, rgba(56,189,248,0.85), rgba(255,255,255,1), rgba(192,132,252,0.85), rgba(34,211,238,0.85));
+      --blob-1: #60a5fa;
+      --blob-2: #c084fc;
+      --blob-3: #22d3ee;
+      --blob-4: #f472b6;
+      --blob-opacity: 0.55;
+      --featured-tint: rgba(59, 130, 246, 0.14);
+      --modal-backdrop: rgba(226, 236, 255, 0.58);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      font-family: var(--font-sans);
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      transition: background-color 0.5s ease, color 0.4s ease;
+      overflow-x: hidden;
+    }
+
+    /* =========================================
+       背景：流れるメッシュグラデーションアニメーション
+       ========================================= */
+    .liquid-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .gradient-flow {
+      position: absolute;
+      inset: -20%;
+      background: linear-gradient(
+        125deg,
+        var(--bg-grad-1) 0%,
+        var(--bg-grad-2) 28%,
+        var(--bg-grad-3) 56%,
+        var(--bg-grad-4) 82%,
+        var(--bg-grad-1) 100%
+      );
+      background-size: 300% 300%;
+      animation: gradientWave 18s ease-in-out infinite alternate;
+      transition: opacity 0.5s ease;
+    }
+
+    @keyframes gradientWave {
+      0%   { background-position: 0% 25%; transform: rotate(0deg) scale(1); }
+      50%  { background-position: 100% 60%; transform: rotate(3deg) scale(1.06); }
+      100% { background-position: 20% 100%; transform: rotate(-2deg) scale(1.02); }
+    }
+
+    .blob {
+      position: absolute;
+      border-radius: 42% 58% 70% 30% / 45% 45% 55% 55%;
+      filter: blur(78px);
+      opacity: var(--blob-opacity);
+      will-change: transform, border-radius;
+      mix-blend-mode: screen;
+    }
+
+    [data-theme="light"] .blob {
+      mix-blend-mode: normal;
+    }
+
+    .blob-1 { width: 460px; height: 460px; background: var(--blob-1); top: -12%; left: -8%; animation: float1 16s ease-in-out infinite alternate, morph 11s ease-in-out infinite alternate; }
+    .blob-2 { width: 420px; height: 420px; background: var(--blob-2); top: 20%; right: -12%; animation: float2 20s ease-in-out infinite alternate, morph 14s ease-in-out infinite alternate-reverse; }
+    .blob-3 { width: 400px; height: 400px; background: var(--blob-3); bottom: -10%; left: 12%; animation: float3 18s ease-in-out infinite alternate, morph 13s ease-in-out infinite alternate; }
+    .blob-4 { width: 320px; height: 320px; background: var(--blob-4); bottom: 16%; right: 15%; animation: float1 22s ease-in-out infinite alternate-reverse, morph 15s ease-in-out infinite alternate; }
+
+    @keyframes float1 { 0% { transform: translate(0, 0) scale(1) rotate(0deg); } 100% { transform: translate(80px, 95px) scale(1.18) rotate(45deg); } }
+    @keyframes float2 { 0% { transform: translate(0, 0) scale(1.05) rotate(0deg); } 100% { transform: translate(-85px, 70px) scale(0.95) rotate(-40deg); } }
+    @keyframes float3 { 0% { transform: translate(0, 0) scale(0.95) rotate(0deg); } 100% { transform: translate(90px, -75px) scale(1.22) rotate(35deg); } }
+    @keyframes morph {
+      0% { border-radius: 42% 58% 70% 30% / 45% 45% 55% 55%; }
+      50% { border-radius: 65% 35% 40% 60% / 55% 65% 35% 45%; }
+      100% { border-radius: 35% 65% 55% 45% / 40% 35% 65% 60%; }
+    }
+
+    /* =========================================
+       Liquid Glass 共通コンポーネント & 押下アニメーション
+       ========================================= */
+    .liquid-glass {
+      position: relative;
+      background: var(--glass-bg);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      box-shadow:
+        0 18px 40px -10px var(--glass-shadow),
+        inset 0 1.5px 1px 0 var(--glass-highlight-top),
+        inset 0 -1.5px 2px 0 var(--glass-highlight-bottom),
+        inset 0 0 24px 0 var(--glass-inner-glow);
+      transition:
+        transform 0.42s var(--spring),
+        background-color 0.3s ease,
+        box-shadow 0.35s ease;
+    }
+
+    .liquid-glass::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1.5px;
+      background: var(--border-grad);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask-composite: exclude;
+      pointer-events: none;
+      z-index: 3;
+      transition: filter 0.3s ease, opacity 0.3s ease;
+    }
+
+    .liquid-glass.interactive {
+      overflow: hidden;
+      touch-action: manipulation;
+      will-change: transform;
+    }
+
+    .liquid-glass.interactive::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(
+        260px circle at var(--mx, 50%) var(--my, 50%),
+        var(--glass-specular),
+        transparent 70%
+      );
+      opacity: 0;
+      transition: opacity 0.28s ease;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    @media (hover: hover) {
+      .liquid-glass.interactive:hover {
+        background: var(--glass-bg-hover);
+        transform: translateY(-3px) scale(1.015);
+      }
+      .liquid-glass.interactive:hover::after {
+        opacity: 1;
+      }
+    }
+
+    /* 押した時の3D傾き＋ゼリーバウンス */
+    .liquid-glass.interactive.is-pressing {
+      transition: transform 0.12s ease-out, background-color 0.15s ease, box-shadow 0.15s ease !important;
+      box-shadow:
+        0 8px 22px -6px var(--glass-shadow),
+        inset 0 2px 3px 0 var(--glass-highlight-top),
+        inset 0 -1px 2px 0 var(--glass-highlight-bottom),
+        inset 0 0 32px 0 rgba(255, 255, 255, 0.15);
+    }
+
+    .liquid-glass.interactive.is-pressing::before {
+      filter: brightness(1.5);
+    }
+
+    .liquid-glass.interactive.is-pressing::after {
+      opacity: 1;
+    }
+
+    .liquid-glass.interactive.jelly-release {
+      animation: jellyBounce 0.56s cubic-bezier(0.22, 1.4, 0.36, 1) forwards;
+    }
+
+    @keyframes jellyBounce {
+      0%   { transform: scale(0.955, 0.965); }
+      35%  { transform: scale(1.032, 0.975); }
+      65%  { transform: scale(0.99, 1.016); }
+      85%  { transform: scale(1.006, 0.995); }
+      100% { transform: scale(1, 1); }
+    }
+
+    /* 二重の液体リップル（波紋＋光のリング） */
+    .liquid-ripple {
+      position: absolute;
+      border-radius: 44% 56% 52% 48% / 48% 42% 58% 52%;
+      background: radial-gradient(circle, var(--ripple-color) 0%, rgba(255,255,255,0.12) 52%, transparent 72%);
+      box-shadow: inset 0 0 14px rgba(255, 255, 255, 0.7);
+      transform: translate(-50%, -50%) scale(0);
+      pointer-events: none;
+      z-index: 2;
+      animation: liquidSplash 0.72s cubic-bezier(0.18, 0.89, 0.32, 1.15) forwards;
+    }
+
+    .liquid-ripple-ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.65);
+      transform: translate(-50%, -50%) scale(0.1);
+      pointer-events: none;
+      z-index: 2;
+      animation: liquidRing 0.62s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes liquidSplash {
+      0%   { transform: translate(-50%, -50%) scale(0.1) rotate(0deg); opacity: 0.95; border-radius: 50%; }
+      50%  { opacity: 0.52; border-radius: 38% 62% 45% 55% / 58% 42% 60% 40%; }
+      100% { transform: translate(-50%, -50%) scale(2.8) rotate(35deg); opacity: 0; border-radius: 52% 48% 60% 40% / 42% 58% 44% 56%; }
+    }
+
+    @keyframes liquidRing {
+      0%   { transform: translate(-50%, -50%) scale(0.15); opacity: 0.85; }
+      100% { transform: translate(-50%, -50%) scale(2.35); opacity: 0; }
+    }
+
+    /* =========================================
+       Liquid Glass サイドバー（物理演算＋虫眼鏡屈折）
+       ========================================= */
+    .sidebar {
+      position: fixed;
+      left: 20px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 210px;
+      padding: 12px;
+      border-radius: 32px;
+      background: var(--glass-sidebar);
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: transform 0.35s var(--spring);
+    }
+
+    /* 長押し中にサイドバー全体が少しだけぷにっと反応 */
+    .sidebar.is-holding {
+      transform: translateY(-50%) scale(0.985);
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 10px 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      position: relative;
+      z-index: 4;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #38bdf8, #c084fc);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.8);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nav-track {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* 物理演算で動く本物風Liquid Glassレンズ */
+    .nav-lens {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 48px;
+      border-radius: 22px;
+      background: var(--glass-lens);
+      backdrop-filter: blur(10px) brightness(1.16) saturate(210%);
+      -webkit-backdrop-filter: blur(10px) brightness(1.16) saturate(210%);
+      box-shadow:
+        0 8px 24px -4px var(--glass-shadow),
+        inset 0 2px 2px rgba(255, 255, 255, 0.82),
+        inset 0 -2px 3px rgba(255, 255, 255, 0.25);
+      pointer-events: none;
+      z-index: 2;
+      transform-origin: center center;
+      will-change: transform, border-radius;
+      transition: background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    /* レンズのプリズム光沢縁（長押し時に発光） */
+    .nav-lens::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1.5px;
+      background: var(--prism-border);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask-composite: exclude;
+      opacity: 0.35;
+      transition: opacity 0.25s ease;
+    }
+
+    /* レンズ内部のハイライト反射光（速度に合わせて滑る） */
+    .nav-lens::after {
+      content: "";
+      position: absolute;
+      inset: 2px 6px auto 6px;
+      height: 45%;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0) 100%);
+      pointer-events: none;
+    }
+
+    /* 遅れてついてくる液滴トレイル */
+    .nav-trail {
+      position: absolute;
+      left: 4px;
+      top: 0;
+      width: calc(100% - 8px);
+      height: 48px;
+      border-radius: 24px;
+      background: var(--glass-trail);
+      filter: blur(3px);
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0;
+      will-change: transform, opacity;
+      transition: opacity 0.25s ease;
+    }
+
+    /* 長押し＆ドラッグ中のリッチなガラス屈折表現 */
+    .nav-track.dragging .nav-lens {
+      background: var(--glass-lens-active);
+      backdrop-filter: blur(4px) brightness(1.26) contrast(1.06) saturate(235%);
+      -webkit-backdrop-filter: blur(4px) brightness(1.26) contrast(1.06) saturate(235%);
+      box-shadow:
+        0 18px 36px -2px var(--glass-shadow),
+        0 0 24px rgba(255, 255, 255, 0.24),
+        inset 0 2.5px 4px rgba(255, 255, 255, 0.96),
+        inset 0 -2.5px 4px rgba(255, 255, 255, 0.4);
+    }
+
+    .nav-track.dragging .nav-lens::before {
+      opacity: 1;
+    }
+
+    .nav-track.dragging .nav-trail {
+      opacity: 0.95;
+    }
+
+    .nav-item {
+      position: relative;
+      z-index: 4;
+      height: 48px;
+      padding: 0 14px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      border-radius: 22px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      overflow: hidden;
+      transition: color 0.22s ease;
+    }
+
+    .nav-item-inner {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transform-origin: left center;
+      will-change: transform;
+      pointer-events: none;
+    }
+
+    .nav-item svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+
+    .nav-item.active {
+      color: var(--text-primary);
+    }
+
+    .nav-hint {
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+      text-align: center;
+      padding: 4px 4px 2px;
+      opacity: 0.78;
+      position: relative;
+      z-index: 4;
+    }
+
+    /* スマホドラッグ時に横に飛び出すラベル */
+    .drag-pill-label {
+      position: fixed;
+      left: 80px;
+      top: 0;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(-50%) scale(0.75) translateX(-12px);
+      z-index: 45;
+      transition: opacity 0.2s ease, transform 0.34s var(--spring), top 0.14s ease-out;
+      display: none;
+    }
+
+    .drag-pill-label.show {
+      opacity: 1;
+      transform: translateY(-50%) scale(1) translateX(0);
+    }
+
+    /* =========================================
+       メインレイアウト & ページ遷移アニメーション
+       ========================================= */
+    .main-shell {
+      position: relative;
+      z-index: 1;
+      min-height: 100dvh;
+      margin-left: 240px;
+      padding: 26px 28px 60px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .content-container {
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .top-bar {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .page-pill {
+      padding: 7px 15px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      letter-spacing: 0.02em;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: none;
+      color: var(--text-primary);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .icon-btn svg {
+      width: 19px;
+      height: 19px;
+      position: relative;
+      z-index: 4;
+    }
+
+    .page-panel {
+      width: 100%;
+      display: none;
+    }
+
+    .page-panel.active {
+      display: block;
+    }
+
+    .page-panel.enter-down {
+      animation: pageEnterDown 0.52s cubic-bezier(0.22, 1.32, 0.36, 1) both;
+    }
+
+    .page-panel.enter-up {
+      animation: pageEnterUp 0.52s cubic-bezier(0.22, 1.32, 0.36, 1) both;
+    }
+
+    @keyframes pageEnterDown {
+      0%   { opacity: 0; transform: translateY(24px) scale(0.96); filter: blur(6px); }
+      100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    }
+
+    @keyframes pageEnterUp {
+      0%   { opacity: 0; transform: translateY(-24px) scale(0.96); filter: blur(6px); }
+      100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    }
+
+    /* =========================================
+       ページ1：ホーム（概要）
+       ========================================= */
+    .profile-card {
+      width: 100%;
+      border-radius: var(--radius-card);
+      padding: 32px 24px 26px;
+      text-align: center;
+      margin-bottom: 16px;
+      cursor: pointer;
+    }
+
+    .avatar-ring {
+      width: 96px;
+      height: 96px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      padding: 4px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.85), rgba(255,255,255,0.18));
+      box-shadow: 0 12px 28px -6px var(--glass-shadow);
+      position: relative;
+      z-index: 4;
+      transition: transform 0.45s var(--spring);
+    }
+
+    .profile-card:active .avatar-ring {
+      transform: scale(0.92);
+    }
+
+    .avatar-img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .avatar-fallback {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 34px;
+      font-weight: 700;
+      color: #fff;
+      background: linear-gradient(135deg, #38bdf8, #818cf8, #c084fc);
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.16);
+      border: 1px solid rgba(74, 222, 128, 0.35);
+      font-size: 0.74rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+      position: relative;
+      z-index: 4;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 8px #4ade80;
+    }
+
+    .profile-name {
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+      position: relative;
+      z-index: 4;
+    }
+
+    .profile-handle {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+      position: relative;
+      z-index: 4;
+    }
+
+    .profile-bio {
+      font-size: 0.93rem;
+      line-height: 1.65;
+      color: var(--text-secondary);
+      max-width: 390px;
+      margin: 0 auto 20px;
+      white-space: pre-line;
+      position: relative;
+      z-index: 4;
+    }
+
+    .social-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 11px;
+      position: relative;
+      z-index: 4;
+    }
+
+    .social-btn {
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: var(--text-primary);
+      text-decoration: none;
+    }
+
+    .social-btn svg {
+      width: 19px;
+      height: 19px;
+      position: relative;
+      z-index: 4;
+    }
+
+    .widgets-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      width: 100%;
+    }
+
+    .widget-card {
+      border-radius: 24px;
+      padding: 18px;
+      cursor: pointer;
+    }
+
+    .widget-card.full {
+      grid-column: 1 / -1;
+    }
+
+    .widget-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+      position: relative;
+      z-index: 4;
+    }
+
+    .widget-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      position: relative;
+      z-index: 4;
+    }
+
+    .widget-body {
+      font-size: 0.86rem;
+      line-height: 1.55;
+      color: var(--text-secondary);
+      position: relative;
+      z-index: 4;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      position: relative;
+      z-index: 4;
+    }
+
+    .glass-tag {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    /* =========================================
+       ページ2：リンクまとめ
+       ========================================= */
+    .section-header {
+      margin-bottom: 16px;
+      padding: 0 4px;
+    }
+
+    .section-header h2 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .section-header p {
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      margin-top: 3px;
+    }
+
+    .links-list {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .link-card {
+      width: 100%;
+      border-radius: var(--radius-link);
+      padding: 15px 18px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      text-decoration: none;
+      color: var(--text-primary);
+    }
+
+    .link-card.featured {
+      background: linear-gradient(135deg, var(--featured-tint), var(--glass-bg));
+    }
+
+    .link-icon-box {
+      width: 46px;
+      height: 46px;
+      border-radius: 15px;
+      background: rgba(255, 255, 255, 0.15);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 4;
+    }
+
+    .link-icon-box svg { width: 22px; height: 22px; }
+
+    .link-text {
+      flex: 1;
+      min-width: 0;
+      position: relative;
+      z-index: 4;
+    }
+
+    .link-title {
+      font-size: 0.98rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+
+    .link-desc {
+      font-size: 0.81rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .link-arrow {
+      color: var(--text-secondary);
+      transition: transform 0.35s var(--spring);
+      position: relative;
+      z-index: 4;
+      flex-shrink: 0;
+    }
+
+    @media (hover: hover) {
+      .link-card:hover .link-arrow {
+        transform: translateX(4px);
+        color: var(--text-primary);
+      }
+    }
+
+    /* =========================================
+       ページ3：メディアギャラリー
+       ========================================= */
+    .media-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      width: 100%;
+    }
+
+    .media-card {
+      border-radius: 24px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      border: none;
+      text-align: left;
+      color: var(--text-primary);
+      font-family: inherit;
+    }
+
+    .media-card.wide {
+      grid-column: 1 / -1;
+    }
+
+    .media-thumb {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 17px;
+      overflow: hidden;
+      position: relative;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .media-card.wide .media-thumb {
+      aspect-ratio: 16 / 9;
+    }
+
+    .media-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.5s var(--spring);
+    }
+
+    @media (hover: hover) {
+      .media-card:hover .media-thumb img {
+        transform: scale(1.06);
+      }
+    }
+
+    .media-type-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #fff;
+      background: rgba(0, 0, 0, 0.38);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .media-play-icon {
+      position: absolute;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.28);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      display: grid;
+      place-items: center;
+      color: #fff;
+    }
+
+    .media-info {
+      padding: 10px 6px 4px;
+      position: relative;
+      z-index: 4;
+    }
+
+    .media-title {
+      font-size: 0.92rem;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    .media-caption {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* メディア拡大モーダル */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--modal-backdrop);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 520px;
+      border-radius: 30px;
+      padding: 16px;
+      transform: scale(0.9) translateY(16px);
+      transition: transform 0.45s var(--spring);
+    }
+
+    .modal-overlay.open .modal-box {
+      transform: scale(1) translateY(0);
+    }
+
+    .modal-preview {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border-radius: 20px;
+      overflow: hidden;
+      position: relative;
+      z-index: 4;
+      display: grid;
+      place-items: center;
+    }
+
+    .modal-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .modal-body {
+      padding: 16px 8px 6px;
+      position: relative;
+      z-index: 4;
+    }
+
+    .modal-body h3 {
+      font-size: 1.15rem;
+      margin-bottom: 6px;
+    }
+
+    .modal-body p {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+      margin-bottom: 14px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .pill-btn {
+      padding: 9px 18px;
+      border-radius: 999px;
+      border: none;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    footer {
+      margin-top: 38px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      text-align: center;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px) scale(0.92);
+      padding: 11px 22px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 70;
+      transition: opacity 0.3s ease, transform 0.4s var(--spring);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0) scale(1);
+    }
+
+    /* =========================================
+       スマホ向けレスポンシブ
+       ========================================= */
+    @media (max-width: 767px) {
+      .sidebar {
+        left: 10px;
+        width: 58px;
+        padding: 10px 6px;
+        border-radius: 999px;
+      }
+
+      .sidebar-brand,
+      .nav-item span,
+      .nav-hint {
+        display: none;
+      }
+
+      .nav-item {
+        justify-content: center;
+        padding: 0;
+      }
+
+      .nav-item-inner {
+        transform-origin: center center;
+        justify-content: center;
+      }
+
+      .drag-pill-label {
+        display: block;
+      }
+
+      .main-shell {
+        margin-left: 0;
+        padding: 18px 14px 52px 78px;
+      }
+
+      .widgets-grid,
+      .media-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .gradient-flow, .blob, .page-panel.active {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 背景の流れるメッシュグラデーション -->
+  <div class="liquid-bg" aria-hidden="true">
+    <div class="gradient-flow"></div>
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <div class="blob blob-4"></div>
+  </div>
+
+  <!-- Liquid Glass サイドバーメニュー -->
+  <aside class="liquid-glass sidebar" id="sidebar" aria-label="ページ切り替えメニュー">
+    <div class="sidebar-brand">
+      <div class="brand-dot"></div>
+      <div class="brand-title" id="sidebarBrand">Menu</div>
+    </div>
+
+    <nav class="nav-track" id="navTrack">
+      <div class="nav-trail" id="navTrail"></div>
+      <div class="nav-lens" id="navLens"></div>
+
+      <button type="button" class="nav-item active" data-page="home" data-label="ホーム">
+        <span class="nav-item-inner">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+          </svg>
+          <span>ホーム</span>
+        </span>
+      </button>
+
+      <button type="button" class="nav-item" data-page="links" data-label="リンク">
+        <span class="nav-item-inner">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+          </svg>
+          <span>リンク</span>
+        </span>
+      </button>
+
+      <button type="button" class="nav-item" data-page="media" data-label="メディア">
+        <span class="nav-item-inner">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="4" ry="4"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
+          </svg>
+          <span>メディア</span>
+        </span>
+      </button>
+    </nav>
+
+    <div class="nav-hint">長押しスライドでも切替</div>
+  </aside>
+
+  <!-- スマホでスライド時に横に浮き出るラベル -->
+  <div class="liquid-glass drag-pill-label" id="dragPillLabel">ホーム</div>
+
+  <!-- メインエリア -->
+  <div class="main-shell">
+    <main class="content-container">
+
+      <!-- 上部バー -->
+      <div class="top-bar">
+        <div class="liquid-glass page-pill" id="currentPagePill">Home / Overview</div>
+        <div class="top-actions">
+          <button class="liquid-glass interactive icon-btn" id="shareBtn" aria-label="ページURLをコピー" title="URLをコピー">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/>
+            </svg>
+          </button>
+          <button class="liquid-glass interactive icon-btn" id="themeBtn" aria-label="テーマを切り替え" title="ライト/ダーク切り替え">
+            <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- ページ1：ホーム（概要） -->
+      <section class="page-panel active" id="page-home">
+        <div class="liquid-glass interactive profile-card">
+          <div class="avatar-ring" id="avatarContainer"></div>
+          <div class="status-chip" id="statusChip"><span class="status-dot"></span><span id="statusText"></span></div>
+          <h1 class="profile-name" id="profileName"></h1>
+          <p class="profile-handle" id="profileHandle"></p>
+          <p class="profile-bio" id="profileBio"></p>
+          <div class="social-row" id="socialRow"></div>
+        </div>
+
+        <div class="widgets-grid" id="homeWidgets"></div>
+      </section>
+
+      <!-- ページ2：リンクまとめ -->
+      <section class="page-panel" id="page-links">
+        <div class="section-header">
+          <h2>Links</h2>
+          <p>運営中のサイト・SNS・ショップなどのリンクまとめです。</p>
+        </div>
+        <div class="links-list" id="linksList"></div>
+      </section>
+
+      <!-- ページ3：メディア -->
+      <section class="page-panel" id="page-media">
+        <div class="section-header">
+          <h2>Media</h2>
+          <p>制作したビジュアル・写真・動画のアーカイブです。</p>
+        </div>
+        <div class="media-grid" id="mediaGrid"></div>
+      </section>
+
+      <footer id="footerText"></footer>
+    </main>
+  </div>
+
+  <!-- メディア拡大モーダル -->
+  <div class="modal-overlay" id="mediaModal" aria-hidden="true">
+    <div class="liquid-glass modal-box">
+      <div class="modal-preview" id="modalPreview"></div>
+      <div class="modal-body">
+        <h3 id="modalTitle"></h3>
+        <p id="modalDesc"></p>
+        <div class="modal-actions">
+          <a class="liquid-glass interactive pill-btn" id="modalExternalBtn" target="_blank" rel="noopener noreferrer">開く</a>
+          <button type="button" class="liquid-glass interactive pill-btn" id="modalCloseBtn">閉じる</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="liquid-glass toast" id="toast">URLをコピーしました</div>
+
+  <script>
+    /* =========================================================
+       ★ ここを書き換えて自分用にカスタマイズしてください ★
+       ========================================================= */
+    const SITE_CONFIG = {
+      name: "あなたの名前",
+      handle: "@your_handle",
+      status: "制作・ご依頼受付中",
+      bio: "Webデザイン / フロントエンド開発\n透明感のあるUIと心地よいインタラクションを作っています。",
+      avatarUrl: "", // 画像URLを入れるとアイコンになります（空文字ならイニシャル）
+      footer: "© 2026 Your Name",
+
+      widgets: [
+        {
+          label: "Focus",
+          title: "最近の活動",
+          body: "UIデザインのプロトタイピングと、個人開発ツールの公開を行っています。",
+          full: false
+        },
+        {
+          label: "Location",
+          title: "Tokyo / Remote",
+          body: "オンラインでの制作相談・デザインレビューを随時受け付けています。",
+          full: false
+        },
+        {
+          label: "Skills & Interests",
+          title: "得意なこと",
+          body: "見た目だけでなく、触った瞬間に気持ちいいアニメーション設計が得意です。",
+          tags: ["UI Design", "CSS / Motion", "JavaScript", "Photography"],
+          full: true
+        }
+      ],
+
+      socials: [
+        { name: "X", url: "https://x.com/", icon: "x" },
+        { name: "GitHub", url: "https://github.com/", icon: "github" },
+        { name: "Instagram", url: "https://instagram.com/", icon: "instagram" },
+        { name: "YouTube", url: "https://youtube.com/", icon: "youtube" },
+        { name: "Mail", url: "mailto:hello@example.com", icon: "mail" }
+      ],
+
+      links: [
+        {
+          title: "ポートフォリオサイト",
+          desc: "制作実績やこれまでの仕事まとめ",
+          url: "https://example.com",
+          icon: "web",
+          badge: "NEW",
+          featured: true
+        },
+        {
+          title: "技術ブログ / Note",
+          desc: "デザインやコードの知見を発信しています",
+          url: "https://note.com/",
+          icon: "blog"
+        },
+        {
+          title: "GitHub リポジトリ",
+          desc: "公開中のOSSや個人開発ツール",
+          url: "https://github.com/",
+          icon: "code"
+        },
+        {
+          title: "オリジナルショップ",
+          desc: "デジタル素材や壁紙の販売ページ",
+          url: "https://example.com/shop",
+          icon: "shop"
+        },
+        {
+          title: "お問い合わせ",
+          desc: "制作のご依頼はこちらからお気軽にどうぞ",
+          url: "mailto:hello@example.com",
+          icon: "mail"
+        }
+      ],
+
+      media: [
+        {
+          type: "Video",
+          title: "UI Motion Showreel 2026",
+          caption: "インタラクション設計のダイジェスト動画",
+          desc: "2025〜2026年に制作したWebアニメーションやマイクロインタラクションのまとめ映像です。",
+          imageUrl: "",
+          gradient: "linear-gradient(135deg, #0ea5e9, #6366f1, #d946ef)",
+          externalUrl: "https://youtube.com/",
+          isVideo: true,
+          wide: true
+        },
+        {
+          type: "Photo",
+          title: "Glass Architecture",
+          caption: "光と反射をテーマにした写真",
+          desc: "午後の強い光がガラスに反射する瞬間を捉えたスナップ作品です。",
+          imageUrl: "",
+          gradient: "linear-gradient(135deg, #38bdf8, #3b82f6, #1e1b4b)",
+          externalUrl: "https://instagram.com/",
+          isVideo: false
+        },
+        {
+          type: "Artwork",
+          title: "Fluid Gradient Pack",
+          caption: "壁紙用リキッドアートコレクション",
+          desc: "Liquid Glassデザインの背景用に制作した高解像度グラデーション壁紙セット。",
+          imageUrl: "",
+          gradient: "linear-gradient(135deg, #f472b6, #a855f7, #06b6d4)",
+          externalUrl: "https://example.com/",
+          isVideo: false
+        },
+        {
+          type: "Audio",
+          title: "Ambient Coding Radio",
+          caption: "作業中に聴くローファイ＆アンビエント",
+          desc: "デザインやコーディングに集中したい時に流している自作トラックのプレイリスト。",
+          imageUrl: "",
+          gradient: "linear-gradient(135deg, #10b981, #06b6d4, #3b82f6)",
+          externalUrl: "https://youtube.com/",
+          isVideo: true
+        }
+      ]
+    };
+
+    /* =========================================================
+       コンテンツ描画
+       ========================================================= */
+    const ICONS = {
+      x: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>`,
+      github: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>`,
+      instagram: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>`,
+      youtube: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"/><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"/></svg>`,
+      mail: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>`,
+      web: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`,
+      blog: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>`,
+      code: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>`,
+      shop: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>`,
+      music: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`,
+      video: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>`
+    };
+
+    document.title = `${SITE_CONFIG.name} | Liquid Glass`;
+    document.getElementById("sidebarBrand").textContent = SITE_CONFIG.name;
+    document.getElementById("profileName").textContent = SITE_CONFIG.name;
+    document.getElementById("profileHandle").textContent = SITE_CONFIG.handle;
+    document.getElementById("profileBio").textContent = SITE_CONFIG.bio;
+    document.getElementById("footerText").textContent = SITE_CONFIG.footer;
+
+    const statusChip = document.getElementById("statusChip");
+    if (SITE_CONFIG.status) {
+      document.getElementById("statusText").textContent = SITE_CONFIG.status;
+    } else {
+      statusChip.style.display = "none";
+    }
+
+    const avatarContainer = document.getElementById("avatarContainer");
+    if (SITE_CONFIG.avatarUrl) {
+      avatarContainer.innerHTML = `<img class="avatar-img" src="${SITE_CONFIG.avatarUrl}" alt="${SITE_CONFIG.name}" />`;
+    } else {
+      const initial = SITE_CONFIG.name.trim().charAt(0).toUpperCase() || "A";
+      avatarContainer.innerHTML = `<div class="avatar-fallback">${initial}</div>`;
+    }
+
+    const socialRow = document.getElementById("socialRow");
+    SITE_CONFIG.socials.forEach(s => {
+      const a = document.createElement("a");
+      a.href = s.url;
+      a.target = s.url.startsWith("mailto:") ? "_self" : "_blank";
+      a.rel = "noopener noreferrer";
+      a.className = "liquid-glass interactive social-btn";
+      a.ariaLabel = s.name;
+      a.innerHTML = ICONS[s.icon] || ICONS.web;
+      socialRow.appendChild(a);
+    });
+
+    const homeWidgets = document.getElementById("homeWidgets");
+    SITE_CONFIG.widgets.forEach(w => {
+      const card = document.createElement("div");
+      card.className = `liquid-glass interactive widget-card${w.full ? " full" : ""}`;
+      card.innerHTML = `
+        <div class="widget-label">${w.label}</div>
+        <div class="widget-title">${w.title}</div>
+        <div class="widget-body">${w.body}</div>
+        ${w.tags ? `<div class="tag-row">${w.tags.map(t => `<span class="glass-tag">${t}</span>`).join("")}</div>` : ""}
+      `;
+      homeWidgets.appendChild(card);
+    });
+
+    const linksList = document.getElementById("linksList");
+    SITE_CONFIG.links.forEach(link => {
+      const a = document.createElement("a");
+      a.href = link.url;
+      a.target = link.url.startsWith("mailto:") ? "_self" : "_blank";
+      a.rel = "noopener noreferrer";
+      a.className = `liquid-glass interactive link-card${link.featured ? " featured" : ""}`;
+      a.innerHTML = `
+        <div class="link-icon-box">${ICONS[link.icon] || ICONS.web}</div>
+        <div class="link-text">
+          <div class="link-title">
+            <span>${link.title}</span>
+            ${link.badge ? `<span class="badge">${link.badge}</span>` : ""}
+          </div>
+          ${link.desc ? `<div class="link-desc">${link.desc}</div>` : ""}
+        </div>
+        <svg class="link-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 18 15 12 9 6"/>
+        </svg>
+      `;
+      linksList.appendChild(a);
+    });
+
+    const mediaGrid = document.getElementById("mediaGrid");
+    const mediaModal = document.getElementById("mediaModal");
+    const modalPreview = document.getElementById("modalPreview");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalDesc = document.getElementById("modalDesc");
+    const modalExternalBtn = document.getElementById("modalExternalBtn");
+
+    SITE_CONFIG.media.forEach(item => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `liquid-glass interactive media-card${item.wide ? " wide" : ""}`;
+      const thumbBg = item.imageUrl ? "" : `style="background: ${item.gradient}"`;
+      btn.innerHTML = `
+        <div class="media-thumb" ${thumbBg}>
+          ${item.imageUrl ? `<img src="${item.imageUrl}" alt="${item.title}" loading="lazy" />` : ""}
+          <span class="media-type-badge">${item.type}</span>
+          ${item.isVideo ? `<div class="media-play-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg></div>` : ""}
+        </div>
+        <div class="media-info">
+          <div class="media-title">${item.title}</div>
+          <div class="media-caption">${item.caption}</div>
+        </div>
+      `;
+      btn.addEventListener("click", () => {
+        modalPreview.style.background = item.gradient || "";
+        modalPreview.innerHTML = item.imageUrl
+          ? `<img src="${item.imageUrl}" alt="${item.title}" />`
+          : `<div style="color:#fff; font-weight:700; font-size:1.1rem; text-shadow:0 2px 10px rgba(0,0,0,0.25);">${item.type} Preview</div>`;
+        modalTitle.textContent = item.title;
+        modalDesc.textContent = item.desc;
+        if (item.externalUrl) {
+          modalExternalBtn.href = item.externalUrl;
+          modalExternalBtn.style.display = "inline-block";
+        } else {
+          modalExternalBtn.style.display = "none";
+        }
+        mediaModal.classList.add("open");
+        mediaModal.setAttribute("aria-hidden", "false");
+      });
+      mediaGrid.appendChild(btn);
+    });
+
+    document.getElementById("modalCloseBtn").addEventListener("click", () => {
+      mediaModal.classList.remove("open");
+      mediaModal.setAttribute("aria-hidden", "true");
+    });
+    mediaModal.addEventListener("click", e => {
+      if (e.target === mediaModal) {
+        mediaModal.classList.remove("open");
+        mediaModal.setAttribute("aria-hidden", "true");
+      }
+    });
+
+    /* =========================================================
+       すべてのカード（概要・リンク・メディア）の押下アニメーション
+       3Dチルト + ゼリーバウンス + ダブル液体リップル
+       ========================================================= */
+    function spawnLiquidRipple(el, clientX, clientY) {
+      const rect = el.getBoundingClientRect();
+      const size = Math.max(rect.width, rect.height) * 0.72;
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+
+      const ripple = document.createElement("span");
+      ripple.className = "liquid-ripple";
+      ripple.style.width = `${size}px`;
+      ripple.style.height = `${size}px`;
+      ripple.style.left = `${x}px`;
+      ripple.style.top = `${y}px`;
+      el.appendChild(ripple);
+      ripple.addEventListener("animationend", () => ripple.remove());
+
+      const ring = document.createElement("span");
+      ring.className = "liquid-ripple-ring";
+      ring.style.width = `${size * 0.82}px`;
+      ring.style.height = `${size * 0.82}px`;
+      ring.style.left = `${x}px`;
+      ring.style.top = `${y}px`;
+      el.appendChild(ring);
+      ring.addEventListener("animationend", () => ring.remove());
+    }
+
+    document.querySelectorAll(".liquid-glass.interactive").forEach(el => {
+      let pressing = false;
+
+      el.addEventListener("pointermove", e => {
+        const rect = el.getBoundingClientRect();
+        el.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+        el.style.setProperty("--my", `${e.clientY - rect.top}px`);
+      });
+
+      el.addEventListener("pointerdown", e => {
+        // SNSボタンなどを押した時に親のプロフィールカードが二重反応しないよう制御
+        if (e.target.closest(".liquid-glass.interactive") !== el) return;
+
+        pressing = true;
+        el.classList.remove("jelly-release");
+        el.classList.add("is-pressing");
+
+        const rect = el.getBoundingClientRect();
+        const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;  // -1 〜 1
+        const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1; // -1 〜 1
+        el.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+        el.style.setProperty("--my", `${e.clientY - rect.top}px`);
+        el.style.transform = `perspective(700px) rotateX(${(-ny * 5).toFixed(2)}deg) rotateY(${(nx * 5).toFixed(2)}deg) scale(0.958)`;
+
+        spawnLiquidRipple(el, e.clientX, e.clientY);
+      });
+
+      function releaseCard(withBounce) {
+        if (!pressing) return;
+        pressing = false;
+        el.classList.remove("is-pressing");
+        el.style.transform = "";
+        if (withBounce) {
+          void el.offsetWidth;
+          el.classList.add("jelly-release");
+        }
+      }
+
+      el.addEventListener("pointerup", () => releaseCard(true));
+      el.addEventListener("pointercancel", () => releaseCard(false));
+      el.addEventListener("pointerleave", () => releaseCard(false));
+      el.addEventListener("animationend", e => {
+        if (e.animationName === "jellyBounce") {
+          el.classList.remove("jelly-release");
+        }
+      });
+    });
+
+    /* =========================================================
+       サイドバー：リアルなバネ物理 + 虫眼鏡屈折レンズ
+       ========================================================= */
+    const sidebar = document.getElementById("sidebar");
+    const navTrack = document.getElementById("navTrack");
+    const navLens = document.getElementById("navLens");
+    const navTrail = document.getElementById("navTrail");
+    const navItems = Array.from(document.querySelectorAll(".nav-item"));
+    const navInners = navItems.map(btn => btn.querySelector(".nav-item-inner"));
+    const dragPillLabel = document.getElementById("dragPillLabel");
+    const currentPagePill = document.getElementById("currentPagePill");
+
+    const PAGE_LABELS = {
+      home: "Home / Overview",
+      links: "Links / Collection",
+      media: "Media / Archive"
+    };
+
+    let activeIndex = 0;
+    let isPointerDown = false;
+    let isDragging = false;
+    let startY = 0;
+    let pointerTargetY = 0;
+    let holdTimer = null;
+
+    // 物理シミュレーション用の状態値
+    let lensY = 0;
+    let lensV = 0;
+    let trailY = 0;
+    let trailV = 0;
+    let lensScale = 1;
+    let lensScaleV = 0;
+    let targetScale = 1;
+    let lastTime = performance.now();
+
+    function getItemStep() {
+      return navItems.length > 1 ? navItems[1].offsetTop - navItems[0].offsetTop : 54;
+    }
+
+    function applyPageSwitch(newIndex) {
+      const clamped = Math.max(0, Math.min(navItems.length - 1, newIndex));
+      if (clamped === activeIndex) return;
+
+      const direction = clamped > activeIndex ? "enter-down" : "enter-up";
+      activeIndex = clamped;
+
+      navItems.forEach((btn, i) => btn.classList.toggle("active", i === activeIndex));
+      const pageKey = navItems[activeIndex].dataset.page;
+
+      document.querySelectorAll(".page-panel").forEach(panel => {
+        panel.classList.remove("active", "enter-down", "enter-up");
+        if (panel.id === `page-${pageKey}`) {
+          void panel.offsetWidth;
+          panel.classList.add("active", direction);
+        }
+      });
+
+      currentPagePill.textContent = PAGE_LABELS[pageKey];
+      if (navigator.vibrate) navigator.vibrate(8);
+    }
+
+    function updateDragPill(index) {
+      const btn = navItems[index];
+      const rect = btn.getBoundingClientRect();
+      dragPillLabel.textContent = btn.dataset.label;
+      dragPillLabel.style.top = `${rect.top + rect.height / 2}px`;
+    }
+
+    function enterDragMode(clientY) {
+      isDragging = true;
+      navTrack.classList.add("dragging");
+      sidebar.classList.add("is-holding");
+      dragPillLabel.classList.add("show");
+      targetScale = 1.13;
+      lensScaleV += 3.2; // 浮き上がる瞬間のぷるん感
+      updateDragPill(activeIndex);
+      updatePointerTarget(clientY);
+      if (navigator.vibrate) navigator.vibrate(14);
+    }
+
+    function updatePointerTarget(clientY) {
+      const trackRect = navTrack.getBoundingClientRect();
+      const itemH = navItems[0].offsetHeight;
+      const maxTop = navItems[navItems.length - 1].offsetTop;
+      const rawY = clientY - trackRect.top - itemH / 2;
+      pointerTargetY = Math.max(-8, Math.min(maxTop + 8, rawY));
+
+      const step = getItemStep();
+      const hoverIndex = Math.max(0, Math.min(navItems.length - 1, Math.round(pointerTargetY / step)));
+      updateDragPill(hoverIndex);
+      if (hoverIndex !== activeIndex) {
+        applyPageSwitch(hoverIndex);
+      }
+    }
+
+    navTrack.addEventListener("pointerdown", e => {
+      const btn = e.target.closest(".nav-item");
+      if (btn) spawnLiquidRipple(btn, e.clientX, e.clientY);
+
+      isPointerDown = true;
+      isDragging = false;
+      startY = e.clientY;
+      navTrack.setPointerCapture(e.pointerId);
+
+      // 押した瞬間、レンズを少し膨らませてスタンバイ
+      targetScale = 1.07;
+      lensScaleV += 1.4;
+
+      clearTimeout(holdTimer);
+      holdTimer = setTimeout(() => {
+        if (isPointerDown && !isDragging) {
+          enterDragMode(e.clientY);
+        }
+      }, 145);
+    });
+
+    navTrack.addEventListener("pointermove", e => {
+      if (!isPointerDown) return;
+      if (!isDragging && Math.abs(e.clientY - startY) > 6) {
+        clearTimeout(holdTimer);
+        enterDragMode(e.clientY);
+      }
+      if (isDragging) {
+        updatePointerTarget(e.clientY);
+      }
+    });
+
+    function endNavPointer(e) {
+      if (!isPointerDown) return;
+      clearTimeout(holdTimer);
+      isPointerDown = false;
+
+      if (isDragging) {
+        isDragging = false;
+        navTrack.classList.remove("dragging");
+        sidebar.classList.remove("is-holding");
+        dragPillLabel.classList.remove("show");
+        targetScale = 1.0;
+        lensScaleV -= 2.4; // 着地時のぷるんとした跳ね返り
+      } else {
+        targetScale = 1.0;
+        const trackRect = navTrack.getBoundingClientRect();
+        const relY = e.clientY - trackRect.top;
+        const step = getItemStep();
+        const clickedIndex = Math.max(0, Math.min(navItems.length - 1, Math.floor(relY / step)));
+        if (clickedIndex !== activeIndex) {
+          lensScaleV += 2.2;
+        }
+        applyPageSwitch(clickedIndex);
+      }
+    }
+
+    navTrack.addEventListener("pointerup", endNavPointer);
+    navTrack.addEventListener("pointercancel", endNavPointer);
+
+    // バネ物理シミュレーション・ループ（60〜120fps対応）
+    function physicsLoop(now) {
+      const dt = Math.min(0.032, (now - lastTime) / 1000);
+      lastTime = now;
+
+      const step = getItemStep();
+      const targetY = isDragging ? pointerTargetY : navItems[activeIndex].offsetTop;
+
+      // 1. メインレンズの位置バネ（ドラッグ中はキビキビ、離すとぷるんと収束）
+      const stiffness = isDragging ? 380 : 250;
+      const damping = isDragging ? 24 : 16;
+      const forceY = (targetY - lensY) * stiffness;
+      lensV = (lensV + forceY * dt) * Math.exp(-damping * dt);
+      lensY += lensV * dt;
+
+      // 2. 液滴トレイルの遅れバネ
+      const trailForce = (lensY - trailY) * 140;
+      trailV = (trailV + trailForce * dt) * Math.exp(-13 * dt);
+      trailY += trailV * dt;
+
+      // 3. 膨張スケールのバネ
+      const scaleForce = (targetScale - lensScale) * 260;
+      lensScaleV = (lensScaleV + scaleForce * dt) * Math.exp(-14 * dt);
+      lensScale += lensScaleV * dt;
+
+      // 4. 速度に応じた液体変形（縦に伸び、横が少し細くなる体積保存）
+      const speed = Math.min(950, Math.abs(lensV));
+      const stretchY = 1 + speed * 0.00052;
+      const squashX = 1 / Math.sqrt(stretchY);
+
+      const finalScaleX = lensScale * squashX;
+      const finalScaleY = lensScale * stretchY;
+
+      navLens.style.transform = `translateY(${lensY.toFixed(2)}px) scale(${finalScaleX.toFixed(3)}, ${finalScaleY.toFixed(3)})`;
+
+      // 動いている方向の角丸を丸く、後ろを少ししずく状に変化
+      if (speed > 45) {
+        if (lensV > 0) {
+          navLens.style.borderRadius = "18px 18px 28px 28px / 22px 22px 30px 30px";
+        } else {
+          navLens.style.borderRadius = "28px 28px 18px 18px / 30px 30px 22px 22px";
+        }
+      } else {
+        navLens.style.borderRadius = "22px";
+      }
+
+      // トレイル（動いている時だけ後ろから伸びて浮かび上がる）
+      const trailGap = Math.abs(lensY - trailY);
+      navTrail.style.transform = `translateY(${trailY.toFixed(2)}px) scale(${(squashX * 0.94).toFixed(3)}, ${(stretchY * 1.1).toFixed(3)})`;
+      if (!isDragging) {
+        navTrail.style.opacity = Math.min(0.85, trailGap / 18).toFixed(2);
+      }
+
+      // 5. 虫眼鏡屈折：レンズが重なったアイコンと文字を拡大！
+      const lensCenter = lensY + navItems[0].offsetHeight / 2;
+      navItems.forEach((btn, i) => {
+        const itemCenter = btn.offsetTop + btn.offsetHeight / 2;
+        const dist = Math.abs(lensCenter - itemCenter);
+        const overlap = Math.max(0, 1 - dist / step);
+        const mag = 1 + overlap * (isDragging ? 0.16 : 0.07);
+        navInners[i].style.transform = `scale(${mag.toFixed(3)})`;
+      });
+
+      requestAnimationFrame(physicsLoop);
+    }
+
+    // 初期位置セット＆ループ開始
+    lensY = navItems[0].offsetTop;
+    trailY = lensY;
+    requestAnimationFrame(physicsLoop);
+
+    /* =========================================================
+       テーマ切替 & URLコピー
+       ========================================================= */
+    const root = document.documentElement;
+    const themeIcon = document.getElementById("themeIcon");
+    const sunSvg = `<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>`;
+    const moonSvg = `<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>`;
+
+    const savedTheme = localStorage.getItem("theme");
+    if (savedTheme === "light" || savedTheme === "dark") {
+      root.setAttribute("data-theme", savedTheme);
+      themeIcon.innerHTML = savedTheme === "dark" ? sunSvg : moonSvg;
+    }
+
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      localStorage.setItem("theme", next);
+      themeIcon.innerHTML = next === "dark" ? sunSvg : moonSvg;
+    });
+
+    const toast = document.getElementById("toast");
+    let toastTimer;
+    document.getElementById("shareBtn").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        toast.textContent = "URLをコピーしました";
+      } catch {
+        toast.textContent = "コピーに失敗しました";
+      }
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
+    });
+  </script>
+</body>
+</html>
